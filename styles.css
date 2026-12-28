@@ -95,6 +95,8 @@ button.primary:hover { background: #e6c47f; }
 .slot.stock { cursor: pointer; }
 .slot.stock.recycle::after { content: "↻"; font-size: calc(var(--cw) * 0.45); color: rgba(255,255,255,.4); }
 .slot.stock.empty::after { content: ""; }
+.slot.cell { border-style: solid; border-color: rgba(255,255,255,.2); background: rgba(0,0,0,.08); }
+.slot.foundation.spider { border-style: solid; border-color: rgba(217,180,106,.35); }
 .slot.drop-ok { background: rgba(217, 180, 106, 0.18); border-color: var(--gold); }
 
 /* ---------- cards ---------- */
@@ -108,20 +110,30 @@ button.primary:hover { background: #e6c47f; }
   cursor: default;
 }
 .card.dragging, .card.instant { transition: none; }
-.card.dragging { filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)); }
+.card.dragging .flip > * { box-shadow: 0 12px 22px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.12); }
 .card.grab { cursor: grab; }
 .card.hint { animation: hint 0.9s ease 2; }
 @keyframes hint { 50% { transform: translateY(-8%); box-shadow: 0 0 0 3px var(--gold); } }
 
-.card > .face, .card > .back {
+/* 3D flip: the back faces you by default; .up turns the card over */
+.card { perspective: calc(var(--cw) * 7); }
+.flip {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform .42s cubic-bezier(.3, .7, .25, 1);
+}
+.card.up .flip { transform: rotateY(180deg); }
+.card.instant .flip { transition: none; }
+.flip > .face, .flip > .back {
   position: absolute; inset: 0;
   border-radius: inherit;
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.12);
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.card:not(.up) > .face { display: none; }
-.card.up > .back { display: none; }
+.flip > .face { transform: rotateY(180deg); }
 
 /* face */
 .face { background: var(--card-bg); color: var(--black); }
@@ -195,6 +207,30 @@ button.primary:hover { background: #e6c47f; }
 .card.has-back .back { background-size: cover; background-position: center; border: none; }
 .card.has-back .back::before, .card.has-back .back svg { display: none; }
 
+/* ---------- game picker, toast, rules ---------- */
+.picker select {
+  font: inherit; font-size: .85rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.picker select option { color: #111; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.toast {
+  position: fixed; left: 50%; bottom: max(56px, calc(env(safe-area-inset-bottom) + 40px));
+  transform: translateX(-50%);
+  background: rgba(10, 30, 20, .92); color: var(--ink);
+  border: 1px solid rgba(217,180,106,.5);
+  padding: 9px 16px; border-radius: 10px; font-size: .9rem;
+  z-index: 900; max-width: 90vw; text-align: center;
+}
+.toast[hidden] { display: none; }
+.foot .rules { color: var(--ink); opacity: .8; margin-bottom: 4px; font-size: .8rem; }
+
 /* ---------- win overlay ---------- */
 .win {
   position: fixed; inset: 0; z-index: 1000;
@@ -226,12 +262,14 @@ button.primary:hover { background: #e6c47f; }
   .bar { padding-left: 10px; padding-right: 10px; gap: 8px 10px; }
   .brand h1 { font-size: 1rem; }
   .actions { width: 100%; }
-  .actions button { flex: 1; padding: 7px 6px; }
+  .actions button, .actions .picker { flex: 1; padding: 7px 6px; }
+  .actions .picker { padding: 0; flex: 1 1 100%; }
+  .picker select { width: 100%; }
   .face .idx .r { font-size: calc(var(--cw) * 0.28); }
   .face .idx .s { font-size: calc(var(--cw) * 0.24); }
   .face .idx.br, .face .pip small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
+  .card, .flip { transition: none; }
   .card.hint { animation: none; outline: 3px solid var(--gold); }
 }

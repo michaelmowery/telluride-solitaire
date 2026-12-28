@@ -1,5 +1,5 @@
 // Telluride Seasons deck definition.
-// Each suit is a season. Red/black colours stay standard so Klondike rules read naturally.
+// Each suit is a season. Red/black colours stay standard so the usual rules read naturally.
 
 export const SUITS = [
   { key: 'S', name: 'Spades',   symbol: '♠', color: 'black', season: 'Winter' },
@@ -19,11 +19,17 @@ export const cardCode = (card) => `${RANK_LABELS[card.rank]}${SUITS[card.suit].k
 
 export const cardName = (card) => `${RANK_NAMES[card.rank]} of ${SUITS[card.suit].name}`;
 
-export function newDeck() {
+/**
+ * Build a deck. Defaults to one standard 52-card deck. Spider uses several copies of
+ * fewer suits (e.g. 8 x Spades). Ids are unique across copies; the image is per suit/rank.
+ */
+export function newDeck({ suits = [0, 1, 2, 3], copies = 1 } = {}) {
   const cards = [];
-  for (let suit = 0; suit < 4; suit++) {
-    for (let rank = 1; rank <= 13; rank++) {
-      cards.push({ id: suit * 13 + rank - 1, suit, rank, faceUp: false });
+  for (let copy = 0; copy < copies; copy++) {
+    for (const suit of suits) {
+      for (let rank = 1; rank <= 13; rank++) {
+        cards.push({ id: copy * 52 + suit * 13 + rank - 1, suit, rank, faceUp: false });
+      }
     }
   }
   return cards;
