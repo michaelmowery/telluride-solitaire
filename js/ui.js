@@ -8,6 +8,12 @@ import {
 const CARD_DIR = 'assets/cards';
 const STORE_KEY = 'telluride-solitaire:v2';
 const MAX_HISTORY = 200;
+// games on their own pages, listed in the same picker
+const OTHER_GAMES = [
+  { name: 'Blackjack', href: 'blackjack.html' },
+  { name: 'Video poker · Jacks or Better', href: 'poker.html' },
+  { name: 'Concentration · Match pairs', href: 'concentration.html' },
+];
 
 const board = document.getElementById('board');
 const $ = (id) => document.getElementById(id);
@@ -635,7 +641,11 @@ function readHash() {
 
 function boot() {
   const sel = $('variant');
-  sel.innerHTML = VARIANTS.map((v) => `<option value="${v.id}">${v.name}${v.detail ? ` · ${v.detail}` : ''}</option>`).join('');
+  sel.innerHTML = `<optgroup label="Solitaire">${
+    VARIANTS.map((v) => `<option value="${v.id}">${v.name}${v.detail ? ` · ${v.detail}` : ''}</option>`).join('')
+  }</optgroup><optgroup label="More games">${
+    OTHER_GAMES.map((g) => `<option value="${g.href}">${g.name}</option>`).join('')
+  }</optgroup>`;
 
   const hash = readHash();
   const restored = load();
@@ -665,7 +675,11 @@ function boot() {
     save();
     relayout();
   };
-  sel.onchange = () => { newGame(randomSeed(), sel.value); sel.blur(); };
+  sel.onchange = () => {
+    if (sel.value.endsWith('.html')) { location.href = sel.value; return; }
+    newGame(randomSeed(), sel.value);
+    sel.blur();
+  };
   window.addEventListener('keydown', (e) => {
     if (e.target === sel) return;
     if ((e.metaKey || e.ctrlKey) && e.key === 'z') { undo(); e.preventDefault(); return; }

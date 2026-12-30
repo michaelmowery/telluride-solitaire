@@ -1,0 +1,124 @@
+/* Blackjack, Video poker and Concentration. Builds on styles.css (cards, header, peek). */
+
+.felt {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 14px 12px 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  --cw: 110px; --ch: 154px;
+}
+
+/* cards sit in rows here, not at absolute positions */
+.felt .card { position: relative; flex: none; transition: transform .18s ease, opacity .18s ease; }
+.hand { display: flex; justify-content: center; align-items: flex-start; min-height: var(--ch); }
+.deal-in { animation: deal-in .32s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes deal-in { from { transform: translateY(-30vh) rotate(-6deg); opacity: 0; } }
+html:has(body.tables) { overflow-x: clip; }
+
+.seat { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.label {
+  font-size: 1.05rem; font-weight: 600; color: var(--ink);
+  background: rgba(0,0,0,.22); padding: 3px 12px; border-radius: 999px;
+  font-variant-numeric: tabular-nums; min-height: 1.6em;
+}
+.label:empty { visibility: hidden; }
+.banner {
+  min-height: 1.6em;
+  font: 600 1.35rem/1.3 Georgia, "Times New Roman", serif;
+  color: var(--gold); text-align: center;
+}
+.banner.good { color: #9be3a8; }
+.banner.bad { color: #f0a0a0; }
+
+.controls { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 480px; }
+.controls[hidden] { display: none; }
+.controls .row { display: flex; gap: 10px; width: 100%; }
+.controls .row > button { flex: 1; }
+button.big { font-size: 1.15rem; min-height: 52px; border-radius: 12px; font-weight: 600; }
+.betline { font-size: 1.1rem; color: var(--muted); }
+.betline b { color: var(--ink); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); font-size: .85rem; }
+.refill { margin-top: 4px; }
+.refill[hidden] { display: none; }
+
+/* chips */
+.chips { display: flex; gap: 12px; justify-content: center; }
+.chip {
+  width: 60px; height: 60px; border-radius: 50%;
+  font-weight: 800; font-size: 1.05rem; color: #fff;
+  border: 4px dashed rgba(255,255,255,.75);
+  box-shadow: 0 3px 8px rgba(0,0,0,.4), inset 0 0 0 3px rgba(0,0,0,.15);
+  padding: 0;
+}
+.chip.c5 { background: var(--fall); }
+.chip.c25 { background: #2f7d4f; }
+.chip.c100 { background: #1f2a33; }
+.chip.c500 { background: #6b3fa0; }
+.chip:hover { filter: brightness(1.12); background-color: inherit; }
+.chip.c5:hover { background: var(--fall); } .chip.c25:hover { background: #2f7d4f; }
+.chip.c100:hover { background: #1f2a33; } .chip.c500:hover { background: #6b3fa0; }
+
+/* blackjack: player hands side by side after a split */
+#playerHands { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 10px 24px; }
+.pw { display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 14px; padding: 6px; }
+.pw.active { background: rgba(217,180,106,.16); box-shadow: 0 0 0 2px var(--gold); }
+.pw .res { font-weight: 700; font-size: 1rem; min-height: 1.3em; }
+.pw .res.r-win, .pw .res.r-blackjack { color: #9be3a8; }
+.pw .res.r-lose, .pw .res.r-bust { color: #f0a0a0; }
+.pw .res.r-push { color: var(--muted); }
+
+/* video poker */
+.paytable {
+  border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums;
+  background: rgba(0,0,0,.22); border-radius: 10px; overflow: hidden;
+  width: 100%; max-width: 560px;
+}
+.paytable td { padding: 3px 10px; text-align: right; color: var(--muted); }
+.paytable td:first-child { text-align: left; color: var(--ink); }
+.paytable td.col { color: var(--ink); background: rgba(217,180,106,.18); font-weight: 600; }
+.paytable tr.hit td { background: var(--gold); color: #2a2110; font-weight: 700; }
+.vp-hand { gap: 2%; width: 100%; }
+.vp-hand .slot-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.held-tag {
+  font-weight: 800; letter-spacing: .12em; font-size: .95rem; color: var(--gold);
+  visibility: hidden; min-height: 1.2em;
+}
+.held .held-tag { visibility: visible; }
+.held .card { transform: translateY(-8px); }
+.held .card .flip > .face { box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0,0,0,.4); }
+.vp .card { cursor: pointer; }
+
+/* concentration */
+.memo { justify-content: flex-start; }
+.grid { display: grid; gap: var(--gap, 8px); justify-content: center; }
+.memo .card { cursor: pointer; }
+.memo .card.matched { opacity: .5; cursor: zoom-in; }
+.memo .card.matched.just { opacity: 1; animation: pop .5s ease; }
+@keyframes pop { 40% { transform: scale(1.08); } }
+.memo .card.miss .flip > .face { box-shadow: 0 0 0 3px #f0a0a0; }
+
+@media (max-width: 560px) {
+  .tables .actions .picker { flex: 1 1 45%; }
+  .chip { width: 54px; height: 54px; }
+  .paytable { font-size: .78rem; }
+  .paytable td { padding: 2px 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deal-in, .memo .card.matched.just { animation: none; }
+}
+
+/* about page */
+.about { width: 100%; max-width: 680px; margin: 0 auto; padding: 18px 18px 8px; display: grid; gap: 14px; }
+.about section { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px 18px; }
+.about h2 { font: 600 1.25rem Georgia, "Times New Roman", serif; margin: 0 0 6px; color: var(--gold); }
+.about p, .about li { font-size: 1.05rem; line-height: 1.5; margin: 6px 0; user-select: text; -webkit-user-select: text; }
+.about a { color: var(--gold); }
+.about a.cta {
+  display: inline-block; background: var(--gold); color: #2a2110; font-weight: 600;
+  text-decoration: none; padding: 8px 16px; border-radius: 10px;
+}
+.about .games { padding-left: 1.2em; margin: 6px 0; }
+.about .fine { color: var(--muted); font-size: .92rem; }

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="Play blackjack against the dealer with the Telluride Seasons photo playing cards. Play chips only.">
+  <title>Telluride Blackjack</title>
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tables.css">
+</head>
+<body class="tables">
+  <header class="bar">
+    <div class="brand">
+      <img class="brand-back" src="assets/cards/back.jpg" alt="" width="34" height="48">
+      <div>
+        <h1>Telluride Blackjack</h1>
+        <div class="sub">Play chips · no real money</div>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span><b id="bank">1,000</b> chips</span>
+    </div>
+    <nav class="actions">
+      <label class="picker"><span class="sr">Game</span><select id="variant" title="Choose a game"></select></label>
+      <button id="btnLook" class="toggle" aria-pressed="true">Easy read</button>
+
+    </nav>
+  </header>
+
+  <main id="table" class="felt bj" aria-label="Blackjack table">
+    <section class="seat dealer">
+      <div class="label" id="dealerLabel">Dealer</div>
+      <div class="hand" id="dealerHand"></div>
+    </section>
+    <div class="banner" id="banner" aria-live="polite"></div>
+    <section class="seat player" id="playerHands"></section>
+    <section class="controls" id="betPanel">
+      <div class="betline">Bet <b id="betAmt">0</b></div>
+      <div class="chips">
+        <button class="chip c5" data-chip="5">5</button>
+        <button class="chip c25" data-chip="25">25</button>
+        <button class="chip c100" data-chip="100">100</button>
+        <button class="chip c500" data-chip="500">500</button>
+      </div>
+      <div class="row">
+        <button id="btnClear">Clear</button>
+        <button id="btnDeal" class="primary big">Deal</button>
+      </div>
+    </section>
+    <section class="controls" id="playPanel" hidden>
+      <div class="row">
+        <button id="btnHit" class="primary big">Hit</button>
+        <button id="btnStand" class="primary big">Stand</button>
+      </div>
+      <div class="row">
+        <button id="btnDouble" class="big">Double</button>
+        <button id="btnSplit" class="big">Split</button>
+      </div>
+    </section>
+    <button id="btnRefill" class="refill" hidden>Out of chips? Take another 1,000</button>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="peek" class="peek" hidden aria-live="polite"><img alt=""><div class="cap"></div><p class="story" hidden></p></div>
+
+  <footer class="foot">
+    <div id="rulesText" class="rules">Get closer to 21 than the dealer without going over. Blackjack pays 3 to 2. Dealer stands on 17. Double on any two cards; split pairs up to four hands.</div>
+    <div class="rules">Press and hold any card to see its photo up close. Keys: H hit, S stand, D double, P split, Enter deal.</div>
+    Photos from the <a href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
+    Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣
+    · <a href="about.html">About</a>
+  </footer>
+
+  <script type="module" src="js/blackjack.js"></script>
+</body>
+</html>

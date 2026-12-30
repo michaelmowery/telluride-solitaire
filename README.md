@@ -32,6 +32,14 @@ Pick a game from the menu in the header:
 
 Links carry the game and deal number (`#game=freecell&deal=1234`). Older `#deal=1234` links open Klondike.
 
+The same menu also leads to the other games, each on its own page:
+
+- **Blackjack** (`blackjack.html`): six-deck shoe, dealer stands on 17, blackjack pays 3 to 2, double on any two cards, split up to four hands (split aces get one card), no insurance
+- **Video poker** (`poker.html`): Jacks or Better with the full-pay 9/6 table; one coin is 5 chips, 5 coins for the 4,000-coin Royal Flush
+- **Concentration** (`concentration.html`): find pairs of the same rank and colour (7♥ with 7♦). Small (16 cards), Medium (30) or Full deck (52). Tap a matched card to see its photo and story
+
+Blackjack and video poker use play chips only: 1,000 to start, a free refill when you run out, nothing to buy or cash out. Chips and scores are kept in the browser (`localStorage`). Their rules live in `js/casino.js` (tested in `tests/casino.test.mjs`); `js/table.js` holds the shared card, chip and preview code. `about.html` links to Michael Mowery Media and Mount M Technologies.
+
 ## Features
 
 - Cards flip over with a 3D turn when they're revealed, drawn or dealt

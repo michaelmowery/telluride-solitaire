@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="About the Telluride Seasons card games, the photo deck from Michael Mowery Media, and Mount M Technologies.">
+  <title>About · Telluride card games</title>
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tables.css">
+</head>
+<body class="tables">
+  <header class="bar">
+    <div class="brand">
+      <img class="brand-back" src="assets/cards/back.jpg" alt="" width="34" height="48">
+      <div>
+        <h1>About</h1>
+        <div class="sub">Telluride Seasons card games</div>
+      </div>
+    </div>
+    <nav class="actions">
+      <label class="picker"><span class="sr">Game</span><select id="variant" title="Choose a game"><option value="">Play a game…</option></select></label>
+    </nav>
+  </header>
+
+  <main class="about">
+    <section>
+      <h2>The deck</h2>
+      <p>Every card in these games comes from <b>Telluride Seasons</b>, a deck of real playing cards with a photograph of the Telluride area on each face. Each suit is a season: Spades are Winter, Hearts are Spring, Diamonds are Summer and Clubs are Fall. The deck has 52 photo cards and two beaver jokers.</p>
+      <p>Press and hold any card in a game to see its photo up close, with the story behind it.</p>
+      <p><a class="cta" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Discover the deck</a></p>
+    </section>
+    <section>
+      <h2>Michael Mowery Media</h2>
+      <p>The photographs and the deck are from Michael Mowery Media.</p>
+      <p><a class="cta" href="https://michaelmowerymedia.com" target="_blank" rel="noopener">michaelmowerymedia.com</a></p>
+    </section>
+    <section>
+      <h2>Mount M Technologies</h2>
+      <p>The games are made by Mount M Technologies, LLC, which designs and builds apps and websites. Based in Telluride, Colorado.</p>
+      <p><a class="cta" href="https://mountm.tech" target="_blank" rel="noopener">mountm.tech</a></p>
+    </section>
+    <section>
+      <h2>The games</h2>
+      <ul class="games">
+        <li><a href="index.html">Solitaire</a>: Klondike, FreeCell, Spider and Yukon</li>
+        <li><a href="blackjack.html">Blackjack</a></li>
+        <li><a href="poker.html">Video poker</a>: Jacks or Better</li>
+        <li><a href="concentration.html">Concentration</a>: match pairs</li>
+      </ul>
+      <p class="fine">Blackjack and video poker use play chips only. There is no real money: nothing to buy and nothing to cash out. Your chips and scores are kept in this browser.</p>
+    </section>
+  </main>
+
+  <footer class="foot">Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣</footer>
+
+  <script type="module">
+    import { gameMenu } from './js/table.js';
+    const sel = document.getElementById('variant');
+    gameMenu(sel, null);
+    sel.insertAdjacentHTML('afterbegin', '<option value="" selected disabled>Play a game…</option>');
+    sel.value = '';
+  </script>
+</body>
+</html>
