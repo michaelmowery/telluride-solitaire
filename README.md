@@ -1,6 +1,6 @@
-# Telluride Solitaire
+# Telluride Card Games
 
-Solitaire games played with the **Telluride Seasons** photo deck ([Discover the deck](https://michaelmowerymedia.com/pages/discover-the-deck)), for **play.telluride.cards**.
+Solitaire, blackjack, video poker and Concentration played with the **Telluride Seasons** photo deck ([Discover the deck](https://michaelmowerymedia.com/pages/discover-the-deck)), for **play.telluride.cards**.
 
 Each suit is a season: ♠ Winter · ♥ Spring · ♦ Summer · ♣ Fall.
 
