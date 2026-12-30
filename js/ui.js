@@ -1,11 +1,12 @@
 // Board rendering, drag and drop, and app chrome.
 import { SUITS, RANK_LABELS, cardCode, cardName, isRed } from './deck.js';
 import {
-  deal, draw, move, movableRun, canMove, bestTarget, canAutoComplete, autoStep, elapsedMs, pileAt,
+  VARIANTS, RULES, variantById, deal, draw, canDeal, move, movableRun, canMove, bestTarget,
+  canAutoComplete, autoStep, findHint, elapsedMs, pileAt,
 } from './game.js';
 
 const CARD_DIR = 'assets/cards';
-const STORE_KEY = 'telluride-solitaire:v1';
+const STORE_KEY = 'telluride-solitaire:v2';
 const MAX_HISTORY = 200;
 
 const board = document.getElementById('board');
@@ -13,19 +14,39 @@ const $ = (id) => document.getElementById(id);
 
 let state;
 let undoStack = [];
-let settings = { drawCount: 1 };
-let stats = { played: 0, won: 0, bestMs: null };
+let settings = { variant: 'klondike1', easyRead: true };
+let stats = {}; // variant id -> { played, won, bestMs }
 let geo = null; // layout geometry
 const cardEls = new Map(); // id -> element
-const slotEls = {};
+let slotEls = {};
 let locById = new Map(); // id -> { loc, index }
 let autoTimer = null;
+let builtFor = null; // variant the board's slots/cards were built for
+
+const rules = () => RULES[variantById(state.variant).rules];
+const statFor = (id) => (stats[id] ||= { played: 0, won: 0, bestMs: null });
 
 /* ------------------------------------------------------------------ setup */
 
 const MOUNTAIN_SVG = '<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 38 L20 10 L28 22 L38 4 L62 38 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 19 L20 10 L25 17" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M33 12 L38 4 L44 13" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 
-function buildSlots() {
+/** Where each top-row slot sits, by column, for the current game. */
+function topRow() {
+  const R = rules();
+  const row = {};
+  if (R.stock) row.stock = 0;
+  if (R.waste) row.waste = 1;
+  for (let i = 0; i < R.cells; i++) row[`c${i}`] = i;
+  const firstF = R.columns - R.foundations;
+  for (let i = 0; i < R.foundations; i++) row[`f${i}`] = firstF + i;
+  return row;
+}
+
+function buildBoard() {
+  board.querySelectorAll('.slot, .card').forEach((el) => el.remove());
+  slotEls = {};
+  cardEls.clear();
+  const R = rules();
   const make = (key, cls, inner = '') => {
     const el = document.createElement('div');
     el.className = `slot ${cls}`;
@@ -33,50 +54,88 @@ function buildSlots() {
     board.appendChild(el);
     slotEls[key] = el;
   };
-  make('stock', 'stock');
-  make('waste', 'waste');
-  SUITS.forEach((s, i) => make(`f${i}`, `foundation f${i}`, `${s.symbol}<span class="lbl">${s.season}</span>`));
-  for (let i = 0; i < 7; i++) make(`t${i}`, 'tableau');
+  if (R.stock) make('stock', 'stock');
+  if (R.waste) make('waste', 'waste');
+  for (let i = 0; i < R.cells; i++) make(`c${i}`, 'cell', '<span class="lbl">Free</span>');
+  for (let i = 0; i < R.foundations; i++) {
+    if (R.autoFoundation) make(`f${i}`, 'foundation spider');
+    else make(`f${i}`, `foundation f${i}`, `${SUITS[i].symbol}<span class="lbl">${SUITS[i].season}</span>`);
+  }
+  for (let i = 0; i < R.columns; i++) make(`t${i}`, 'tableau');
+
+  const all = [...state.stock, ...state.waste, ...state.cells.flat(), ...state.foundations.flat(), ...state.tableau.flat()];
+  for (const card of all) buildCard(card);
+  builtFor = state.variant;
 }
 
-function buildCards() {
-  for (let suit = 0; suit < 4; suit++) {
-    for (let rank = 1; rank <= 13; rank++) {
-      const card = { id: suit * 13 + rank - 1, suit, rank };
-      const s = SUITS[suit];
-      const el = document.createElement('div');
-      el.className = `card s-${s.key}`;
-      el.dataset.id = card.id;
-      el.setAttribute('aria-label', cardName(card));
-      const idx = `<span class="r">${RANK_LABELS[rank]}</span><span class="s">${s.symbol}</span>`;
-      el.innerHTML = `
-        <div class="face ${isRed(card) ? 'red' : ''}">
-          <div class="photo"></div>
-          <div class="pip">${s.symbol}<small>${s.season}</small></div>
-          <div class="idx tl">${idx}</div>
-          <div class="idx br">${idx}</div>
-          <div class="season-band"></div>
-        </div>
-        <div class="back">${MOUNTAIN_SVG}</div>`;
-      board.appendChild(el);
-      cardEls.set(card.id, el);
+const photoCache = new Map(); // code -> true/false once known
+let backUrl = null;
 
-      // Use the deck photo when assets/cards/<code>.jpg exists; otherwise the styled face stays.
-      const url = `${CARD_DIR}/${cardCode(card)}.jpg`;
-      const img = new Image();
-      img.onload = () => {
-        el.querySelector('.photo').style.backgroundImage = `url("${url}")`;
-        el.classList.add('has-photo');
-      };
-      img.src = url;
-    }
+function buildCard(card) {
+  const s = SUITS[card.suit];
+  const el = document.createElement('div');
+  el.className = `card s-${s.key} instant`;
+  el.dataset.id = card.id;
+  el.setAttribute('aria-label', cardName(card));
+  const idx = `<span class="r">${RANK_LABELS[card.rank]}</span><span class="s">${s.symbol}</span>`;
+  el.innerHTML = `
+    <div class="flip">
+      <div class="back">${MOUNTAIN_SVG}</div>
+      <div class="face ${isRed(card) ? 'red' : ''}">
+        <div class="photo"></div>
+        <div class="pip">${s.symbol}<small>${s.season}</small></div>
+        <div class="eb"><span class="r">${RANK_LABELS[card.rank]}</span><span class="s">${s.symbol}</span></div>
+        <div class="idx tl">${idx}</div>
+        <div class="idx br">${idx}</div>
+        <div class="season-band"></div>
+      </div>
+    </div>`;
+  board.appendChild(el);
+  cardEls.set(card.id, el);
+
+  // Use the deck photo when assets/cards/<code>.jpg exists; otherwise the styled face stays.
+  const code = cardCode(card);
+  const url = `${CARD_DIR}/${code}.jpg`;
+  const applyPhoto = () => {
+    el.querySelector('.photo').style.backgroundImage = `url("${url}")`;
+    el.classList.add('has-photo');
+  };
+  if (photoCache.get(code) === true) applyPhoto();
+  else if (!photoCache.has(code)) {
+    const img = new Image();
+    img.onload = () => {
+      photoCache.set(code, true);
+      document.querySelectorAll('.card').forEach((c) => {
+        const id = Number(c.dataset.id);
+        if (c.classList.contains('has-photo')) return;
+        const info = cardById(id);
+        if (info && cardCode(info) === code) {
+          c.querySelector('.photo').style.backgroundImage = `url("${url}")`;
+          c.classList.add('has-photo');
+        }
+      });
+    };
+    img.onerror = () => photoCache.set(code, false);
+    photoCache.set(code, undefined);
+    img.src = url;
   }
+  if (backUrl) applyBack(el);
+}
+
+function cardById(id) {
+  return { suit: Math.floor((id % 52) / 13), rank: (id % 13) + 1 };
+}
+
+function applyBack(el) {
+  el.querySelector('.back').style.backgroundImage = `url("${backUrl}")`;
+  el.classList.add('has-back');
+}
+
+function loadBack() {
   const back = new Image();
   back.onload = () => {
-    for (const el of cardEls.values()) {
-      el.querySelector('.back').style.backgroundImage = `url("${back.src}")`;
-      el.classList.add('has-back');
-    }
+    backUrl = back.src;
+    cardEls.forEach(applyBack);
   };
   back.src = `${CARD_DIR}/back.jpg`;
 }
@@ -84,35 +143,36 @@ function buildCards() {
 /* ----------------------------------------------------------------- layout */
 
 function computeGeometry() {
+  const R = rules();
+  const cols = R.columns;
   const W = board.clientWidth;
   const H = Math.max(board.clientHeight, 320);
   const pad = W < 500 ? 6 : 14;
-  const gapRatio = W < 500 ? 0.1 : 0.16;
-  let cw = (W - pad * 2) / (7 + 6 * gapRatio);
+  const gapRatio = W < 500 ? 0.08 : 0.16;
+  let cw = (W - pad * 2) / (cols + (cols - 1) * gapRatio);
   cw = Math.min(cw, 118, (H - 24) / (1.4 * 3.3)); // leave room for a fanned tableau
   cw = Math.floor(cw);
   const ch = Math.round(cw * 1.4);
   const gap = cw * gapRatio;
-  const left = (W - (7 * cw + 6 * gap)) / 2;
+  const left = (W - (cols * cw + (cols - 1) * gap)) / 2;
   const top = pad + 2;
   const tabTop = top + ch + Math.max(gap * 1.5, 14);
   document.documentElement.style.setProperty('--cw', `${cw}px`);
   document.documentElement.style.setProperty('--ch', `${ch}px`);
-  return { W, H, cw, ch, gap, left, top, tabTop, colX: (i) => left + i * (cw + gap) };
+  return { W, H, cw, ch, gap, left, top, tabTop, row: topRow(), colX: (i) => left + i * (cw + gap) };
 }
 
 function slotPos(key) {
   const g = geo;
-  if (key === 'stock') return [g.colX(0), g.top];
-  if (key === 'waste') return [g.colX(1), g.top];
-  if (key[0] === 'f') return [g.colX(3 + Number(key.slice(1))), g.top];
-  return [g.colX(Number(key.slice(1))), g.tabTop];
+  if (key[0] === 't') return [g.colX(Number(key.slice(1))), g.tabTop];
+  return [g.colX(g.row[key]), g.top];
 }
 
 function tableauOffsets(pile) {
   const { ch, H, tabTop } = geo;
   let down = ch * 0.1;
-  let up = ch * 0.28;
+  // small cards need more room to show rank and suit; Easy read shows its whole band
+  let up = ch * (settings.easyRead ? 0.42 : geo.cw < 70 ? 0.4 : 0.28);
   const n = pile.length;
   if (n <= 1) return { down, up };
   const avail = H - tabTop - ch - 8;
@@ -121,8 +181,8 @@ function tableauOffsets(pile) {
   const need = downs * down + ups * up;
   if (need > avail && need > 0) {
     const f = avail / need;
-    down = Math.max(ch * 0.05, down * f);
-    up = Math.max(ch * 0.12, up * f);
+    down = Math.max(ch * 0.04, down * f);
+    up = Math.max(ch * 0.11, up * f);
   }
   return { down, up };
 }
@@ -136,6 +196,7 @@ function place(el, x, y, z) {
 }
 
 function render() {
+  if (builtFor !== state.variant) { buildBoard(); geo = null; }
   if (!geo) geo = computeGeometry();
   for (const [key, el] of Object.entries(slotEls)) {
     const [x, y] = slotPos(key);
@@ -150,26 +211,42 @@ function render() {
     place(el, x, y, z);
     locById.set(card.id, { loc, index });
   };
+  const R = rules();
 
   // stock
-  const [sx, sy] = slotPos('stock');
-  state.stock.forEach((c, i) => set(c, { type: 'stock' }, i, sx + Math.min(i, 6) * -0.4, sy - Math.min(i, 6) * 0.4, 10 + i, false));
-  slotEls.stock.classList.toggle('recycle', state.stock.length === 0 && state.waste.length > 0);
-  slotEls.stock.classList.toggle('empty', state.stock.length === 0 && state.waste.length === 0);
+  if (R.stock) {
+    const [sx, sy] = slotPos('stock');
+    const spider = R.autoFoundation;
+    state.stock.forEach((c, i) => {
+      // Spider shows one small stack per remaining deal
+      const off = spider ? Math.floor(i / 10) * geo.cw * 0.09 : Math.min(i, 6) * -0.4;
+      set(c, { type: 'stock' }, i, sx + off, sy - (spider ? 0 : Math.min(i, 6) * 0.4), 10 + i, false);
+    });
+    slotEls.stock.classList.toggle('recycle', !spider && state.stock.length === 0 && state.waste.length > 0);
+    slotEls.stock.classList.toggle('empty', state.stock.length === 0 && state.waste.length === 0);
+  }
 
   // waste: show the last 1 (draw 1) or fan the last 3 (draw 3)
-  const [wx, wy] = slotPos('waste');
-  const fan = state.drawCount === 3 ? 3 : 1;
-  const firstFanned = Math.max(0, state.waste.length - fan);
-  state.waste.forEach((c, i) => {
-    const off = i >= firstFanned ? (i - firstFanned) * geo.cw * 0.24 : 0;
-    set(c, { type: 'waste' }, i, wx + off, wy, 100 + i, i === state.waste.length - 1);
+  if (R.waste) {
+    const [wx, wy] = slotPos('waste');
+    const fan = state.drawCount === 3 ? 3 : 1;
+    const firstFanned = Math.max(0, state.waste.length - fan);
+    state.waste.forEach((c, i) => {
+      const off = i >= firstFanned ? (i - firstFanned) * geo.cw * 0.24 : 0;
+      set(c, { type: 'waste' }, i, wx + off, wy, 100 + i, i === state.waste.length - 1);
+    });
+  }
+
+  // free cells
+  state.cells.forEach((cell, i) => {
+    const [cx, cy] = slotPos(`c${i}`);
+    cell.forEach((c) => set(c, { type: 'cell', index: i }, 0, cx, cy, 150, true));
   });
 
   // foundations
   state.foundations.forEach((pile, f) => {
     const [fx, fy] = slotPos(`f${f}`);
-    pile.forEach((c, i) => set(c, { type: 'foundation', index: f }, i, fx, fy, 200 + i, i === pile.length - 1));
+    pile.forEach((c, i) => set(c, { type: 'foundation', index: f }, i, fx, fy, 200 + i, !R.autoFoundation && i === pile.length - 1));
   });
 
   // tableau
@@ -178,23 +255,37 @@ function render() {
     const { down, up } = tableauOffsets(pile);
     let y = ty;
     pile.forEach((c, i) => {
-      set(c, { type: 'tableau', index: t }, i, tx, y, 300 + i, c.faceUp);
+      set(c, { type: 'tableau', index: t }, i, tx, y, 300 + i, c.faceUp && !!movableRun(state, { type: 'tableau', index: t }, i));
       y += c.faceUp ? up : down;
     });
   });
 
+  const v = variantById(state.variant);
   $('moves').textContent = state.moves;
-  $('dealLabel').textContent = `Deal #${state.seed}${state.drawCount === 3 ? ' · draw 3' : ''}`;
+  let label = `Deal #${state.seed}`;
+  if (R.autoFoundation) label += ` · ${state.stock.length / 10} deals left`;
+  $('dealLabel').textContent = label;
   $('btnUndo').disabled = undoStack.length === 0;
-  $('btnDraw').textContent = `Draw ${settings.drawCount === 1 ? '1' : '3'}`;
+  $('variant').value = v.id;
+  $('rulesText').textContent = v.help;
+  applyLook();
   tickTime();
 }
 
+function applyLook() {
+  document.documentElement.classList.toggle('easy', !!settings.easyRead);
+  const b = $('btnLook');
+  b.setAttribute('aria-pressed', String(!!settings.easyRead));
+  b.title = settings.easyRead ? 'Easy read is on: large numbers across the top of each card (E)' : 'Easy read is off: full photo cards (E)';
+}
+
 function relayout() {
-  geo = computeGeometry();
+  geo = null;
   for (const el of cardEls.values()) el.classList.add('instant');
   render();
-  requestAnimationFrame(() => { for (const el of cardEls.values()) el.classList.remove('instant'); });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    for (const el of cardEls.values()) el.classList.remove('instant');
+  }));
 }
 
 /* ------------------------------------------------------------ game flow */
@@ -222,15 +313,20 @@ function afterChange() {
   }
 }
 
-function newGame(seed = randomSeed()) {
+function newGame(seed = randomSeed(), variant = settings.variant) {
   clearTimeout(autoTimer);
-  state = deal(seed, settings.drawCount);
+  settings.variant = variantById(variant).id;
+  state = deal(settings.variant, seed);
   undoStack = [];
-  stats.played++;
-  window.history.replaceState(null, '', `#deal=${seed}`);
+  statFor(settings.variant).played++;
+  setHash();
   $('win').hidden = true;
   relayout();
   save();
+}
+
+function setHash() {
+  window.history.replaceState(null, '', `#game=${state.variant}&deal=${state.seed}`);
 }
 
 function randomSeed() {
@@ -262,8 +358,8 @@ function load() {
     if (!raw) return false;
     const data = JSON.parse(raw);
     settings = { ...settings, ...data.settings };
-    stats = { ...stats, ...data.stats };
-    if (data.state && !data.state.won) {
+    stats = data.stats || {};
+    if (data.state && !data.state.won && VARIANTS.some((v) => v.id === data.state.variant)) {
       state = data.state;
       undoStack = data.history || [];
       // the clock pauses while the tab is closed
@@ -279,18 +375,23 @@ function load() {
 let press = null; // active pointer interaction
 
 function targetsFor(fromLoc) {
-  const list = SUITS.map((_, i) => ({ type: 'foundation', index: i }));
-  for (let i = 0; i < 7; i++) list.push({ type: 'tableau', index: i });
+  const list = [
+    ...state.foundations.map((_, i) => ({ type: 'foundation', index: i })),
+    ...state.cells.map((_, i) => ({ type: 'cell', index: i })),
+    ...state.tableau.map((_, i) => ({ type: 'tableau', index: i })),
+  ];
   return list.filter((t) => !(t.type === fromLoc.type && t.index === fromLoc.index));
 }
 
+const slotKey = (loc) => ({ foundation: 'f', cell: 'c', tableau: 't' }[loc.type] + loc.index);
+
 function dropPoint(loc) {
+  if (loc.type !== 'tableau') return slotPos(slotKey(loc));
   const pile = pileAt(state, loc);
-  if (loc.type === 'foundation') { const [x, y] = slotPos(`f${loc.index}`); return [x, y]; }
   const topCard = pile[pile.length - 1];
-  if (!topCard) { const [x, y] = slotPos(`t${loc.index}`); return [x, y]; }
+  if (!topCard) return slotPos(slotKey(loc));
   const el = cardEls.get(topCard.id);
-  return [parseFloat(el.style.left), parseFloat(el.style.top) + (pile.length ? geo.ch * 0.25 : 0)];
+  return [parseFloat(el.style.left), parseFloat(el.style.top) + geo.ch * 0.25];
 }
 
 function onPointerDown(e) {
@@ -307,8 +408,18 @@ function onPointerDown(e) {
   const info = locById.get(id);
   if (!info) return;
   const run = movableRun(state, info.loc, info.index);
-  if (!run) return;
+  if (!run) {
+    // not movable, but a face-up card can still be held for a closer look
+    if (cardEl.classList.contains('up')) {
+      press = { kind: 'look', el: cardEl, x: e.clientX, y: e.clientY };
+      armPeek(id);
+      board.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+    return;
+  }
   const els = run.map((c) => cardEls.get(c.id));
+  armPeek(id);
   press = {
     kind: 'card',
     from: info.loc,
@@ -324,9 +435,12 @@ function onPointerDown(e) {
 }
 
 function onPointerMove(e) {
-  if (!press || press.kind !== 'card') return;
+  if (!press || press.kind === 'stock') return;
   const dx = e.clientX - press.x;
   const dy = e.clientY - press.y;
+  if (peeking) return;
+  if (Math.hypot(dx, dy) >= 6) disarmPeek();
+  if (press.kind !== 'card') return;
   if (!press.dragging) {
     if (Math.hypot(dx, dy) < 6) return;
     press.dragging = true;
@@ -355,7 +469,7 @@ function bestDrop(p, dx, dy) {
 function highlightDrop(dx, dy) {
   Object.values(slotEls).forEach((el) => el.classList.remove('drop-ok'));
   const t = bestDrop(press, dx, dy);
-  if (t) slotEls[t.type === 'foundation' ? `f${t.index}` : `t${t.index}`].classList.add('drop-ok');
+  if (t) slotEls[slotKey(t)].classList.add('drop-ok');
 }
 
 function onPointerUp(e) {
@@ -363,8 +477,12 @@ function onPointerUp(e) {
   const p = press;
   press = null;
   Object.values(slotEls).forEach((el) => el.classList.remove('drop-ok'));
+  const wasPeeking = peeking;
+  hidePeek();
+  if (p.kind === 'look') { if (!wasPeeking) nudge([p.el]); return; }
+  if (wasPeeking) { if (p.els) p.els.forEach((el) => el.classList.remove('dragging')); render(); return; }
   if (p.kind === 'stock') {
-    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) commit(draw(state));
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) tapStock();
     return;
   }
   p.els.forEach((el) => el.classList.remove('dragging'));
@@ -378,49 +496,79 @@ function onPointerUp(e) {
   if (!(t && commit(move(state, p.from, p.index, t)))) render(); // snap back
 }
 
+function tapStock() {
+  if (commit(draw(state))) return;
+  if (rules().autoFoundation && state.stock.length) toast('Fill every empty column before dealing a new row.');
+}
+
 function nudge(els) {
   els.forEach((el) => el.animate(
-    [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
+    [{ translate: '0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0' }],
     { duration: 220 },
   ));
 }
 
-/* ----------------------------------------------------------------- hint */
+/* ------------------------------------------------- press-and-hold preview */
 
-function findHint() {
-  // 1) anything to a foundation, 2) moves that flip a hidden card, 3) waste to tableau, 4) draw
-  const cands = [];
-  const consider = (from, index, pr) => {
-    const t = bestTarget(state, from, index);
-    if (!t) return;
-    let priority = pr;
-    if (t.type === 'foundation') priority = 0;
-    cands.push({ from, index, t, priority });
-  };
-  state.tableau.forEach((pile, i) => {
-    const first = pile.findIndex((c) => c.faceUp);
-    if (first < 0) return;
-    // moving the whole face-up run is useful only if it reveals something or empties a column for a king
-    if (first > 0) consider({ type: 'tableau', index: i }, first, 1);
-    else if (pile[0].rank !== 13) consider({ type: 'tableau', index: i }, 0, 2);
-    const last = pile.length - 1;
-    if (last !== first) {
-      const t = { type: 'foundation', index: pile[last].suit };
-      if (canMove(state, { type: 'tableau', index: i }, last, t)) cands.push({ from: { type: 'tableau', index: i }, index: last, t, priority: 0 });
-    }
-  });
-  if (state.waste.length) consider({ type: 'waste' }, state.waste.length - 1, 3);
-  cands.sort((a, b) => a.priority - b.priority);
-  return cands[0] || null;
+const PEEK_DELAY = 380;
+let captions = {};
+fetch('assets/captions.json').then((r) => (r.ok ? r.json() : {})).then((c) => { captions = c; }).catch(() => {});
+let peekTimer = null;
+let peeking = false;
+
+function armPeek(id) {
+  disarmPeek();
+  peekTimer = setTimeout(() => showPeek(id), PEEK_DELAY);
 }
 
+function disarmPeek() {
+  clearTimeout(peekTimer);
+  peekTimer = null;
+}
+
+function showPeek(id) {
+  const card = cardById(id);
+  const code = cardCode(card);
+  const s = SUITS[card.suit];
+  const peek = $('peek');
+  const img = peek.querySelector('img');
+  if (photoCache.get(code) !== true) return; // nothing bigger to show without a photo
+  img.src = `${CARD_DIR}/${code}.jpg`;
+  img.alt = cardName(card);
+  peek.querySelector('.cap').textContent = `${cardName(card)} · ${s.season}`;
+  const story = captions[code] || '';
+  peek.querySelector('.story').textContent = story;
+  peek.querySelector('.story').hidden = !story;
+  peek.hidden = false;
+  peeking = true;
+  navigator.vibrate?.(8);
+}
+
+function hidePeek() {
+  disarmPeek();
+  if (!peeking) return;
+  peeking = false;
+  $('peek').hidden = true;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+/* ----------------------------------------------------------------- hint */
+
 function showHint() {
-  const h = findHint();
+  const h = findHint(state);
   let els;
   if (h) els = pileAt(state, h.from).slice(h.index).map((c) => cardEls.get(c.id));
-  else if (state.stock.length) els = [cardEls.get(state.stock[state.stock.length - 1].id)];
-  else if (state.waste.length) els = [slotEls.stock];
-  else return;
+  else if (canDeal(state) && state.stock.length) els = [cardEls.get(state.stock[state.stock.length - 1].id)];
+  else if (canDeal(state)) els = [slotEls.stock];
+  else { toast('No helpful moves left. Try Undo or a new deal.'); return; }
   els.forEach((el) => { el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); });
   setTimeout(() => els.forEach((el) => el.classList.remove('hint')), 1900);
 }
@@ -434,11 +582,15 @@ function fmt(ms) {
 function tickTime() { if (state) $('time').textContent = fmt(elapsedMs(state)); }
 
 function onWin() {
-  stats.won++;
+  const st = statFor(state.variant);
+  st.won++;
   const ms = elapsedMs(state);
-  if (!stats.bestMs || ms < stats.bestMs) stats.bestMs = ms;
+  if (!st.bestMs || ms < st.bestMs) st.bestMs = ms;
   save();
-  $('winStats').textContent = `${state.moves} moves in ${fmt(ms)} · ${stats.won} won of ${stats.played} played · best ${fmt(stats.bestMs)}`;
+  const v = variantById(state.variant);
+  $('winTitle').textContent = v.rules === 'spider' ? 'Every run cleared' : 'All four seasons complete';
+  $('winStats').textContent = `${v.name}${v.detail ? ` (${v.detail})` : ''}: ${state.moves} moves in ${fmt(ms)}. `
+    + `${st.won} won of ${st.played} played, best ${fmt(st.bestMs)}.`;
   setTimeout(() => { $('win').hidden = false; confetti(); }, 450);
 }
 
@@ -472,43 +624,62 @@ function confetti() {
 
 /* ----------------------------------------------------------------- boot */
 
-function seedFromHash() {
-  const m = location.hash.match(/deal=(\d+)/);
-  return m ? Number(m[1]) : null;
+/** #game=freecell&deal=123, or the older #deal=123 (Klondike). */
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const seed = Number(p.get('deal')) || null;
+  const game = p.get('game');
+  const variant = game && VARIANTS.some((v) => v.id === game) ? game : null;
+  return { seed, variant };
 }
 
 function boot() {
-  buildSlots();
-  buildCards();
-  const hashSeed = seedFromHash();
+  const sel = $('variant');
+  sel.innerHTML = VARIANTS.map((v) => `<option value="${v.id}">${v.name}${v.detail ? ` · ${v.detail}` : ''}</option>`).join('');
+
+  const hash = readHash();
   const restored = load();
-  if (!restored || (hashSeed && hashSeed !== state.seed)) newGame(hashSeed || randomSeed());
-  else { window.history.replaceState(null, '', `#deal=${state.seed}`); relayout(); }
+  const wanted = hash.variant || (hash.seed ? 'klondike1' : null);
+  if (!restored || (hash.seed && (hash.seed !== state.seed || (wanted && wanted !== state.variant)))) {
+    newGame(hash.seed || randomSeed(), wanted || settings.variant);
+  } else {
+    setHash();
+    relayout();
+  }
+  loadBack();
 
   board.addEventListener('pointerdown', onPointerDown);
   board.addEventListener('pointermove', onPointerMove);
   board.addEventListener('pointerup', onPointerUp);
-  board.addEventListener('pointercancel', () => { press = null; render(); });
+  board.addEventListener('pointercancel', () => { press = null; hidePeek(); render(); });
+  // a long press shows the card preview, not the browser's menu
+  board.addEventListener('contextmenu', (e) => e.preventDefault());
   new ResizeObserver(relayout).observe(board);
 
   $('btnNew').onclick = () => newGame();
   $('btnAgain').onclick = () => newGame();
   $('btnUndo').onclick = undo;
   $('btnHint').onclick = showHint;
-  $('btnDraw').onclick = () => {
-    settings.drawCount = settings.drawCount === 1 ? 3 : 1;
-    newGame();
+  $('btnLook').onclick = () => {
+    settings.easyRead = !settings.easyRead;
+    save();
+    relayout();
   };
+  sel.onchange = () => { newGame(randomSeed(), sel.value); sel.blur(); };
   window.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey ? e.key === 'z' : false) { undo(); e.preventDefault(); return; }
+    if (e.target === sel) return;
+    if ((e.metaKey || e.ctrlKey) && e.key === 'z') { undo(); e.preventDefault(); return; }
     if (e.key === 'u') undo();
     else if (e.key === 'n') newGame();
     else if (e.key === 'h') showHint();
-    else if (e.key === ' ') { commit(draw(state)); e.preventDefault(); }
+    else if (e.key === 'e') $('btnLook').click();
+    else if (e.key === ' ') { tapStock(); e.preventDefault(); }
   });
   window.addEventListener('hashchange', () => {
-    const s = seedFromHash();
-    if (s && s !== state.seed) newGame(s);
+    const h = readHash();
+    if (h.seed && (h.seed !== state.seed || (h.variant && h.variant !== state.variant))) {
+      newGame(h.seed, h.variant || state.variant);
+    }
   });
   setInterval(tickTime, 1000);
   afterChange();
@@ -520,4 +691,5 @@ boot();
 window.__solitaire = {
   get state() { return state; },
   set state(s) { state = s; render(); afterChange(); },
+  newGame,
 };

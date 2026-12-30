@@ -62,6 +62,7 @@ button {
 }
 button:hover { background: rgba(255, 255, 255, 0.14); }
 button:disabled { opacity: .4; cursor: default; }
+button.toggle[aria-pressed="true"] { background: rgba(217, 180, 106, 0.22); border-color: var(--gold); }
 button.primary { background: var(--gold); color: #2a2110; border-color: transparent; font-weight: 600; }
 button.primary:hover { background: #e6c47f; }
 
@@ -95,6 +96,8 @@ button.primary:hover { background: #e6c47f; }
 .slot.stock { cursor: pointer; }
 .slot.stock.recycle::after { content: "↻"; font-size: calc(var(--cw) * 0.45); color: rgba(255,255,255,.4); }
 .slot.stock.empty::after { content: ""; }
+.slot.cell { border-style: solid; border-color: rgba(255,255,255,.2); background: rgba(0,0,0,.08); }
+.slot.foundation.spider { border-style: solid; border-color: rgba(217,180,106,.35); }
 .slot.drop-ok { background: rgba(217, 180, 106, 0.18); border-color: var(--gold); }
 
 /* ---------- cards ---------- */
@@ -108,20 +111,30 @@ button.primary:hover { background: #e6c47f; }
   cursor: default;
 }
 .card.dragging, .card.instant { transition: none; }
-.card.dragging { filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)); }
+.card.dragging .flip > * { box-shadow: 0 12px 22px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.12); }
 .card.grab { cursor: grab; }
 .card.hint { animation: hint 0.9s ease 2; }
 @keyframes hint { 50% { transform: translateY(-8%); box-shadow: 0 0 0 3px var(--gold); } }
 
-.card > .face, .card > .back {
+/* 3D flip: the back faces you by default; .up turns the card over */
+.card { perspective: calc(var(--cw) * 7); }
+.flip {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform .42s cubic-bezier(.3, .7, .25, 1);
+}
+.card.up .flip { transform: rotateY(180deg); }
+.card.instant .flip { transition: none; }
+.flip > .face, .flip > .back {
   position: absolute; inset: 0;
   border-radius: inherit;
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.12);
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.card:not(.up) > .face { display: none; }
-.card.up > .back { display: none; }
+.flip > .face { transform: rotateY(180deg); }
 
 /* face */
 .face { background: var(--card-bg); color: var(--black); }
@@ -165,6 +178,27 @@ button.primary:hover { background: #e6c47f; }
   letter-spacing: .14em; text-transform: uppercase; opacity: .7;
 }
 .card.has-photo .face .pip { display: none; }
+/* the deck's photos have their own printed corner indices */
+.card.has-photo .face .idx, .card.has-photo .face .season-band { display: none; }
+
+/* Easy read: a plain band across the top with a large rank and suit.
+   In a fanned column the band is the part that shows, so ranks read down in a line. */
+.face .eb { display: none; }
+.easy .face .eb {
+  position: absolute; z-index: 3; top: 0; left: 0; right: 0;
+  height: 39%;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 2% 8% 0 7%;
+  background: #fff;
+  border-bottom: max(2px, calc(var(--cw) * 0.035)) solid var(--season);
+  font: 800 calc(var(--cw) * 0.42)/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  letter-spacing: -0.04em;
+  color: #111;
+}
+.easy .face.red .eb { color: #c8102e; }
+.easy .face .eb .s { font-size: 0.92em; }
+.easy .face .idx { display: none; }
+.easy .card:not(.has-photo) .face .pip { top: 30%; }
 
 .s-S { --season: var(--winter); }
 .s-H { --season: var(--spring); }
@@ -194,6 +228,30 @@ button.primary:hover { background: #e6c47f; }
 .back svg { position: absolute; left: 14%; right: 14%; width: 72%; top: 34%; color: var(--gold); opacity: .9; }
 .card.has-back .back { background-size: cover; background-position: center; border: none; }
 .card.has-back .back::before, .card.has-back .back svg { display: none; }
+
+/* ---------- game picker, toast, rules ---------- */
+.picker select {
+  font: inherit; font-size: .85rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.picker select option { color: #111; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.toast {
+  position: fixed; left: 50%; bottom: max(56px, calc(env(safe-area-inset-bottom) + 40px));
+  transform: translateX(-50%);
+  background: rgba(10, 30, 20, .92); color: var(--ink);
+  border: 1px solid rgba(217,180,106,.5);
+  padding: 9px 16px; border-radius: 10px; font-size: .9rem;
+  z-index: 900; max-width: 90vw; text-align: center;
+}
+.toast[hidden] { display: none; }
+.foot .rules { color: var(--ink); opacity: .8; margin-bottom: 4px; font-size: .8rem; }
 
 /* ---------- win overlay ---------- */
 .win {
@@ -226,12 +284,47 @@ button.primary:hover { background: #e6c47f; }
   .bar { padding-left: 10px; padding-right: 10px; gap: 8px 10px; }
   .brand h1 { font-size: 1rem; }
   .actions { width: 100%; }
-  .actions button { flex: 1; padding: 7px 6px; }
+  .actions button, .actions .picker { flex: 1; padding: 7px 6px; }
+  .actions .picker { padding: 0; flex: 1 1 100%; }
+  .picker select { width: 100%; }
   .face .idx .r { font-size: calc(var(--cw) * 0.28); }
   .face .idx .s { font-size: calc(var(--cw) * 0.24); }
   .face .idx.br, .face .pip small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
+  .card, .flip { transition: none; }
   .card.hint { animation: none; outline: 3px solid var(--gold); }
 }
+
+/* ---------- press-and-hold preview ---------- */
+.board, .card { -webkit-touch-callout: none; }
+.peek {
+  position: fixed; inset: 0; z-index: 950;
+  display: grid; place-items: center; align-content: center; gap: 10px;
+  background: rgba(3, 20, 12, .55);
+  pointer-events: none;
+  animation: peek-in .16s ease-out;
+}
+.peek[hidden] { display: none; }
+.peek img {
+  /* the art is 246x344, so stop at about 1.2x to stay crisp */
+  width: min(78vw, 300px, calc((100dvh - 260px) * 246 / 344));
+  aspect-ratio: 246 / 344;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0,0,0,.2);
+  background: var(--card-bg);
+}
+.peek .cap {
+  color: var(--ink); font-size: 1rem; font-weight: 600;
+  background: rgba(10, 30, 20, .85); padding: 6px 14px; border-radius: 999px;
+}
+.peek .story {
+  margin: 0; max-width: min(88vw, 380px);
+  color: #1d1f22; background: var(--card-bg);
+  font-size: 1rem; line-height: 1.45; text-align: center;
+  padding: 10px 14px; border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.peek .story[hidden] { display: none; }
+@keyframes peek-in { from { opacity: 0; transform: scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .peek { animation: none; } }

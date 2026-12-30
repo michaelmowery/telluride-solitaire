@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0b5d3b">
   <meta name="description" content="Play solitaire with the Telluride Seasons photo playing cards.">
   <title>Telluride Solitaire</title>
+  <meta name="claude:search" content="A solitaire card game played with the Telluride Seasons photo deck, where each suit is a season. Choose Klondike, FreeCell, Spider or Yukon, then drag or tap cards to build the foundations. Green felt table with photo cards that flip over in 3D. Also known as patience.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -23,9 +24,10 @@
       <span><b id="time">0:00</b></span>
     </div>
     <nav class="actions">
+      <label class="picker"><span class="sr">Game</span><select id="variant" title="Choose a game (starts a new deal)"></select></label>
       <button id="btnUndo" title="Undo (U)">Undo</button>
       <button id="btnHint" title="Hint (H)">Hint</button>
-      <button id="btnDraw" title="Toggle draw 1 / draw 3 (starts a new game)">Draw 1</button>
+      <button id="btnLook" class="toggle" aria-pressed="true">Easy read</button>
       <button id="btnNew" class="primary" title="New game (N)">New game</button>
     </nav>
   </header>
@@ -38,15 +40,21 @@
     <canvas id="confetti"></canvas>
     <div class="win-card">
       <div class="win-seasons"><span class="s-S">♠</span><span class="s-H">♥</span><span class="s-D">♦</span><span class="s-C">♣</span></div>
-      <h2>All four seasons complete</h2>
+      <h2 id="winTitle">All four seasons complete</h2>
       <p id="winStats"></p>
       <button id="btnAgain" class="primary">Deal again</button>
-      <a class="buy" href="https://www.telluride.cards" target="_blank" rel="noopener">Get the real deck at telluride.cards</a>
+      <a class="buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Discover the real deck</a>
     </div>
   </div>
 
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <div id="peek" class="peek" hidden aria-live="polite"><img alt=""><div class="cap"></div><p class="story" hidden></p></div>
+
   <footer class="foot">
-    Photos from the <a href="https://www.telluride.cards" target="_blank" rel="noopener">Telluride Seasons</a> deck.
+    <div id="rulesText" class="rules"></div>
+    <div class="rules">Press and hold any card to see its photo up close.</div>
+    Photos from the <a href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
     Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣
   </footer>
 

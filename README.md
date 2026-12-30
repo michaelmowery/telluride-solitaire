@@ -1,6 +1,6 @@
 # Telluride Solitaire
 
-Klondike solitaire played with the **Telluride Seasons** photo deck ([telluride.cards](https://www.telluride.cards)), for **play.telluride.cards**.
+Solitaire games played with the **Telluride Seasons** photo deck ([Discover the deck](https://michaelmowerymedia.com/pages/discover-the-deck)), for **play.telluride.cards**.
 
 Each suit is a season: ♠ Winter · ♥ Spring · ♦ Summer · ♣ Fall.
 
@@ -19,23 +19,36 @@ npm test           # rules-engine tests (Node 18+)
 Put one image per card in `assets/cards/` (`AS.jpg`, `10H.jpg`, `KD.jpg`, …, plus `back.jpg`). See `assets/cards/README.md`.
 Any card without an image is drawn as a styled season card, so the game works before the art is added.
 
-`./scripts/fetch-cards.sh` pulls the web-sized photos from telluride.cards as a starting point. Full-resolution exports look better.
+The card images in `assets/cards/` come from the deck page. `python3 scripts/fetch-cards.py` downloads them again: it crops each card front out of the store's mock-up images and straightens the card back from one of them. Full-resolution exports would look sharper.
+
+## Games
+
+Pick a game from the menu in the header:
+
+- **Klondike**, draw 1 or draw 3
+- **FreeCell**: four free cells, every card face up
+- **Spider**, 1 season (all Winter) or 2 seasons, played with two decks' worth of cards
+- **Yukon**: no stock, move any face-up card with everything on it
+
+Links carry the game and deal number (`#game=freecell&deal=1234`). Older `#deal=1234` links open Klondike.
 
 ## Features
 
-- Draw 1 or draw 3, unlimited redeals
+- Cards flip over with a 3D turn when they're revealed, drawn or dealt
+- Press and hold any face-up card to see its photo large, with its name and season
+- **Easy read** (on by default, `E` toggles): a white band with a large rank and suit across the top of each card, so fanned columns read like a list. Turn it off for full photo cards
 - Drag and drop, or tap a card to send it to the best spot
 - Undo, hints, auto-finish once everything is face up
-- Numbered deals (`#deal=1234`) so a deal can be shared or replayed
-- Saves the game in progress and win stats in the browser
-- Works on phones (touch) and desktop (mouse; keys: `U` undo, `H` hint, `N` new, `Space` draw)
+- Numbered deals so a deal can be shared or replayed
+- Saves the game in progress, and win stats per game, in the browser
+- Works on phones (touch) and desktop (mouse; keys: `U` undo, `H` hint, `N` new, `Space` draw or deal)
 
 ## Layout
 
 ```
 index.html, styles.css
 js/deck.js   suits, seasons, card names and image codes
-js/game.js   Klondike rules (pure functions, tested in tests/)
+js/game.js   rules for every game (pure functions, tested in tests/)
 js/ui.js     rendering, drag and drop, timer, win screen
 ```
 
