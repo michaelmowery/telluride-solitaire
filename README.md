@@ -35,6 +35,7 @@ Links carry the game and deal number (`#game=freecell&deal=1234`). Older `#deal=
 ## Features
 
 - Cards flip over with a 3D turn when they're revealed, drawn or dealt
+- Press and hold any face-up card to see its photo large, with its name and season
 - **Easy read** (on by default, `E` toggles): a white band with a large rank and suit across the top of each card, so fanned columns read like a list. Turn it off for full photo cards
 - Drag and drop, or tap a card to send it to the best spot
 - Undo, hints, auto-finish once everything is face up

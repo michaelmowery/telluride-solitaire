@@ -408,8 +408,18 @@ function onPointerDown(e) {
   const info = locById.get(id);
   if (!info) return;
   const run = movableRun(state, info.loc, info.index);
-  if (!run) { if (cardEl.classList.contains('up')) nudge([cardEl]); return; }
+  if (!run) {
+    // not movable, but a face-up card can still be held for a closer look
+    if (cardEl.classList.contains('up')) {
+      press = { kind: 'look', el: cardEl, x: e.clientX, y: e.clientY };
+      armPeek(id);
+      board.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+    return;
+  }
   const els = run.map((c) => cardEls.get(c.id));
+  armPeek(id);
   press = {
     kind: 'card',
     from: info.loc,
@@ -425,9 +435,12 @@ function onPointerDown(e) {
 }
 
 function onPointerMove(e) {
-  if (!press || press.kind !== 'card') return;
+  if (!press || press.kind === 'stock') return;
   const dx = e.clientX - press.x;
   const dy = e.clientY - press.y;
+  if (peeking) return;
+  if (Math.hypot(dx, dy) >= 6) disarmPeek();
+  if (press.kind !== 'card') return;
   if (!press.dragging) {
     if (Math.hypot(dx, dy) < 6) return;
     press.dragging = true;
@@ -464,6 +477,10 @@ function onPointerUp(e) {
   const p = press;
   press = null;
   Object.values(slotEls).forEach((el) => el.classList.remove('drop-ok'));
+  const wasPeeking = peeking;
+  hidePeek();
+  if (p.kind === 'look') { if (!wasPeeking) nudge([p.el]); return; }
+  if (wasPeeking) { if (p.els) p.els.forEach((el) => el.classList.remove('dragging')); render(); return; }
   if (p.kind === 'stock') {
     if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) tapStock();
     return;
@@ -489,6 +506,44 @@ function nudge(els) {
     [{ translate: '0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0' }],
     { duration: 220 },
   ));
+}
+
+/* ------------------------------------------------- press-and-hold preview */
+
+const PEEK_DELAY = 380;
+let peekTimer = null;
+let peeking = false;
+
+function armPeek(id) {
+  disarmPeek();
+  peekTimer = setTimeout(() => showPeek(id), PEEK_DELAY);
+}
+
+function disarmPeek() {
+  clearTimeout(peekTimer);
+  peekTimer = null;
+}
+
+function showPeek(id) {
+  const card = cardById(id);
+  const code = cardCode(card);
+  const s = SUITS[card.suit];
+  const peek = $('peek');
+  const img = peek.querySelector('img');
+  if (photoCache.get(code) !== true) return; // nothing bigger to show without a photo
+  img.src = `${CARD_DIR}/${code}.jpg`;
+  img.alt = cardName(card);
+  peek.querySelector('.cap').textContent = `${cardName(card)} · ${s.season}`;
+  peek.hidden = false;
+  peeking = true;
+  navigator.vibrate?.(8);
+}
+
+function hidePeek() {
+  disarmPeek();
+  if (!peeking) return;
+  peeking = false;
+  $('peek').hidden = true;
 }
 
 let toastTimer = null;
@@ -591,7 +646,9 @@ function boot() {
   board.addEventListener('pointerdown', onPointerDown);
   board.addEventListener('pointermove', onPointerMove);
   board.addEventListener('pointerup', onPointerUp);
-  board.addEventListener('pointercancel', () => { press = null; render(); });
+  board.addEventListener('pointercancel', () => { press = null; hidePeek(); render(); });
+  // a long press shows the card preview, not the browser's menu
+  board.addEventListener('contextmenu', (e) => e.preventDefault());
   new ResizeObserver(relayout).observe(board);
 
   $('btnNew').onclick = () => newGame();
