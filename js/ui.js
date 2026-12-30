@@ -14,7 +14,7 @@ const $ = (id) => document.getElementById(id);
 
 let state;
 let undoStack = [];
-let settings = { variant: 'klondike1' };
+let settings = { variant: 'klondike1', easyRead: true };
 let stats = {}; // variant id -> { played, won, bestMs }
 let geo = null; // layout geometry
 const cardEls = new Map(); // id -> element
@@ -84,6 +84,7 @@ function buildCard(card) {
       <div class="face ${isRed(card) ? 'red' : ''}">
         <div class="photo"></div>
         <div class="pip">${s.symbol}<small>${s.season}</small></div>
+        <div class="eb"><span class="r">${RANK_LABELS[card.rank]}</span><span class="s">${s.symbol}</span></div>
         <div class="idx tl">${idx}</div>
         <div class="idx br">${idx}</div>
         <div class="season-band"></div>
@@ -170,7 +171,8 @@ function slotPos(key) {
 function tableauOffsets(pile) {
   const { ch, H, tabTop } = geo;
   let down = ch * 0.1;
-  let up = ch * (geo.cw < 70 ? 0.4 : 0.28); // small cards need more room to show rank and suit
+  // small cards need more room to show rank and suit; Easy read shows its whole band
+  let up = ch * (settings.easyRead ? 0.42 : geo.cw < 70 ? 0.4 : 0.28);
   const n = pile.length;
   if (n <= 1) return { down, up };
   const avail = H - tabTop - ch - 8;
@@ -266,7 +268,15 @@ function render() {
   $('btnUndo').disabled = undoStack.length === 0;
   $('variant').value = v.id;
   $('rulesText').textContent = v.help;
+  applyLook();
   tickTime();
+}
+
+function applyLook() {
+  document.documentElement.classList.toggle('easy', !!settings.easyRead);
+  const b = $('btnLook');
+  b.setAttribute('aria-pressed', String(!!settings.easyRead));
+  b.title = settings.easyRead ? 'Easy read is on: large numbers across the top of each card (E)' : 'Easy read is off: full photo cards (E)';
 }
 
 function relayout() {
@@ -588,6 +598,11 @@ function boot() {
   $('btnAgain').onclick = () => newGame();
   $('btnUndo').onclick = undo;
   $('btnHint').onclick = showHint;
+  $('btnLook').onclick = () => {
+    settings.easyRead = !settings.easyRead;
+    save();
+    relayout();
+  };
   sel.onchange = () => { newGame(randomSeed(), sel.value); sel.blur(); };
   window.addEventListener('keydown', (e) => {
     if (e.target === sel) return;
@@ -595,6 +610,7 @@ function boot() {
     if (e.key === 'u') undo();
     else if (e.key === 'n') newGame();
     else if (e.key === 'h') showHint();
+    else if (e.key === 'e') $('btnLook').click();
     else if (e.key === ' ') { tapStock(); e.preventDefault(); }
   });
   window.addEventListener('hashchange', () => {
