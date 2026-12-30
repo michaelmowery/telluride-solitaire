@@ -511,6 +511,8 @@ function nudge(els) {
 /* ------------------------------------------------- press-and-hold preview */
 
 const PEEK_DELAY = 380;
+let captions = {};
+fetch('assets/captions.json').then((r) => (r.ok ? r.json() : {})).then((c) => { captions = c; }).catch(() => {});
 let peekTimer = null;
 let peeking = false;
 
@@ -534,6 +536,9 @@ function showPeek(id) {
   img.src = `${CARD_DIR}/${code}.jpg`;
   img.alt = cardName(card);
   peek.querySelector('.cap').textContent = `${cardName(card)} · ${s.season}`;
+  const story = captions[code] || '';
+  peek.querySelector('.story').textContent = story;
+  peek.querySelector('.story').hidden = !story;
   peek.hidden = false;
   peeking = true;
   navigator.vibrate?.(8);

@@ -308,7 +308,7 @@ button.primary:hover { background: #e6c47f; }
 .peek[hidden] { display: none; }
 .peek img {
   /* the art is 246x344, so stop at about 1.2x to stay crisp */
-  width: min(78vw, 300px, calc((100dvh - 120px) * 246 / 344));
+  width: min(78vw, 300px, calc((100dvh - 260px) * 246 / 344));
   aspect-ratio: 246 / 344;
   border-radius: 14px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0,0,0,.2);
@@ -318,5 +318,13 @@ button.primary:hover { background: #e6c47f; }
   color: var(--ink); font-size: 1rem; font-weight: 600;
   background: rgba(10, 30, 20, .85); padding: 6px 14px; border-radius: 999px;
 }
+.peek .story {
+  margin: 0; max-width: min(88vw, 380px);
+  color: #1d1f22; background: var(--card-bg);
+  font-size: 1rem; line-height: 1.45; text-align: center;
+  padding: 10px 14px; border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.peek .story[hidden] { display: none; }
 @keyframes peek-in { from { opacity: 0; transform: scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .peek { animation: none; } }
