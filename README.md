@@ -54,4 +54,12 @@ js/ui.js     rendering, drag and drop, timer, win screen
 
 ## Deploy
 
-Copy the repo contents (everything except `tests/` and `scripts/`) to any static host and point `play.telluride.cards` at it.
+The game is served by GitHub Pages straight from `main` (root folder). The `CNAME` file sets the address to `play.telluride.cards`; `.nojekyll` tells Pages to serve the files as they are.
+
+One-time setup:
+
+1. Repo **Settings → Pages**: Source *Deploy from a branch*, branch `main`, folder `/ (root)`. Custom domain `play.telluride.cards`.
+2. DNS at Porkbun for `telluride.cards`: remove the URL forward on `play`, then add `CNAME play → michaelmowery.github.io`.
+3. Once the DNS check passes in Settings → Pages, tick **Enforce HTTPS**.
+
+After that, every merge to `main` goes live within a minute or two.
