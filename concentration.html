@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="Match pairs of Telluride Seasons photo playing cards by rank and color.">
+  <title>Telluride Concentration</title>
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tables.css">
+</head>
+<body class="tables">
+  <header class="bar">
+    <div class="brand">
+      <img class="brand-back" src="assets/cards/back.jpg" alt="" width="34" height="48">
+      <div>
+        <h1>Telluride Concentration</h1>
+        <div class="sub">Match the same number and color</div>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span><b id="turns">0</b> turns</span>
+      <span><b id="pairs">0</b> pairs</span>
+      <span><b id="time">0:00</b></span>
+    </div>
+    <nav class="actions">
+      <label class="picker"><span class="sr">Game</span><select id="variant" title="Choose a game"></select></label>
+      <button id="btnLook" class="toggle" aria-pressed="true">Easy read</button>
+      <label class="picker"><span class="sr">Board size</span><select id="size" title="Board size (starts a new game)"></select></label>
+      <button id="btnNew" class="primary" title="New game (N)">New game</button>
+    </nav>
+  </header>
+
+  <main id="table" class="felt memo" aria-label="Concentration board"><div class="grid" id="grid"></div></main>
+  <div id="win" class="win" hidden>
+    <canvas id="confetti"></canvas>
+    <div class="win-card">
+      <div class="win-seasons"><span class="s-S">♠</span><span class="s-H">♥</span><span class="s-D">♦</span><span class="s-C">♣</span></div>
+      <h2>Every pair found</h2>
+      <p id="winStats"></p>
+      <button id="btnAgain" class="primary">Play again</button>
+      <a class="buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Discover the real deck</a>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="peek" class="peek" hidden aria-live="polite"><img alt=""><div class="cap"></div><p class="story" hidden></p></div>
+
+  <footer class="foot">
+    <div id="rulesText" class="rules">Turn over two cards at a time. A pair is the same number and the same color, like 7♥ and 7♦ or K♠ and K♣.</div>
+    <div class="rules">Press and hold a matched card to see its photo and story.</div>
+    Photos from the <a href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
+    Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣
+    · <a href="about.html">About</a>
+  </footer>
+
+  <script type="module" src="js/concentration.js"></script>
+</body>
+</html>

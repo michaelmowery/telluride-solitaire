@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="Jacks or Better video poker with the Telluride Seasons photo playing cards. Play chips only.">
+  <title>Telluride Video Poker</title>
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tables.css">
+</head>
+<body class="tables">
+  <header class="bar">
+    <div class="brand">
+      <img class="brand-back" src="assets/cards/back.jpg" alt="" width="34" height="48">
+      <div>
+        <h1>Telluride Video Poker</h1>
+        <div class="sub">Jacks or Better · play chips</div>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span><b id="bank">1,000</b> chips</span>
+    </div>
+    <nav class="actions">
+      <label class="picker"><span class="sr">Game</span><select id="variant" title="Choose a game"></select></label>
+      <button id="btnLook" class="toggle" aria-pressed="true">Easy read</button>
+
+    </nav>
+  </header>
+
+  <main id="table" class="felt vp" aria-label="Video poker">
+    <table class="paytable" id="paytable" aria-label="Pay table"></table>
+    <div class="banner" id="banner" aria-live="polite">Pick your bet and deal.</div>
+    <div class="hand vp-hand" id="pokerHand"></div>
+    <section class="controls">
+      <div class="row">
+        <button id="btnBetOne" class="big">Bet one</button>
+        <button id="btnBetMax" class="big">Bet max</button>
+        <button id="btnDraw" class="primary big">Deal</button>
+      </div>
+      <div class="betline">Bet <b id="betAmt">5</b> chips <span class="muted" id="coinNote"></span></div>
+    </section>
+    <button id="btnRefill" class="refill" hidden>Out of chips? Take another 1,000</button>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="peek" class="peek" hidden aria-live="polite"><img alt=""><div class="cap"></div><p class="story" hidden></p></div>
+
+  <footer class="foot">
+    <div id="rulesText" class="rules">Tap the cards you want to keep, then Draw. A pair of Jacks or better pays. Each coin is 5 chips; bet 5 coins for the big Royal Flush prize.</div>
+    <div class="rules">Press and hold any card to see its photo up close. Keys: 1-5 hold, Enter deal or draw.</div>
+    Photos from the <a href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
+    Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣
+    · <a href="about.html">About</a>
+  </footer>
+
+  <script type="module" src="js/poker.js"></script>
+</body>
+</html>
