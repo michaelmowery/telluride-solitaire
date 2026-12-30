@@ -1,4 +1,5 @@
-Drop card photos here, one per card, named like the telluride.cards uploads:
+Card images, one per card (from michaelmowerymedia.com/pages/discover-the-deck,
+refreshed with scripts/fetch-cards.py):
 
     AS.jpg 2S.jpg ... 10S.jpg JS.jpg QS.jpg KS.jpg   (Spades = Winter)
     AH.jpg ...                       KH.jpg          (Hearts = Spring)

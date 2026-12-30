@@ -1,6 +1,6 @@
 # Telluride Solitaire
 
-Solitaire games played with the **Telluride Seasons** photo deck ([telluride.cards](https://www.telluride.cards)), for **play.telluride.cards**.
+Solitaire games played with the **Telluride Seasons** photo deck ([Discover the deck](https://michaelmowerymedia.com/pages/discover-the-deck)), for **play.telluride.cards**.
 
 Each suit is a season: ♠ Winter · ♥ Spring · ♦ Summer · ♣ Fall.
 
@@ -19,7 +19,7 @@ npm test           # rules-engine tests (Node 18+)
 Put one image per card in `assets/cards/` (`AS.jpg`, `10H.jpg`, `KD.jpg`, …, plus `back.jpg`). See `assets/cards/README.md`.
 Any card without an image is drawn as a styled season card, so the game works before the art is added.
 
-`./scripts/fetch-cards.sh` pulls the web-sized photos from telluride.cards as a starting point. Full-resolution exports look better.
+The card images in `assets/cards/` come from the deck page. `python3 scripts/fetch-cards.py` downloads them again: it crops each card front out of the store's mock-up images and straightens the card back from one of them. Full-resolution exports would look sharper.
 
 ## Games
 

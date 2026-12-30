@@ -14,7 +14,7 @@ const RANK_NAMES = [null, 'Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven',
 export const suitOf = (card) => SUITS[card.suit];
 export const isRed = (card) => SUITS[card.suit].color === 'red';
 
-/** File name of a card face in assets/cards, matching telluride.cards naming (AS.jpg, 10H.jpg, KD.jpg). */
+/** File name of a card face in assets/cards, matching the deck's image names (AS.jpg, 10H.jpg, KD.jpg). */
 export const cardCode = (card) => `${RANK_LABELS[card.rank]}${SUITS[card.suit].key}`;
 
 export const cardName = (card) => `${RANK_NAMES[card.rank]} of ${SUITS[card.suit].name}`;

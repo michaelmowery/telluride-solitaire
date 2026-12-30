@@ -177,6 +177,8 @@ button.primary:hover { background: #e6c47f; }
   letter-spacing: .14em; text-transform: uppercase; opacity: .7;
 }
 .card.has-photo .face .pip { display: none; }
+/* the deck's photos have their own printed corner indices */
+.card.has-photo .face .idx, .card.has-photo .face .season-band { display: none; }
 
 .s-S { --season: var(--winter); }
 .s-H { --season: var(--spring); }
