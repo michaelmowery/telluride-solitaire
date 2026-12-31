@@ -8,8 +8,22 @@
   <title>Telluride Concentration</title>
   <meta property="og:site_name" content="Telluride Card Games">
   <meta property="og:title" content="Telluride Concentration">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://play.telluride.cards/concentration.html">
+  <meta property="og:description" content="Match pairs of Telluride Seasons photo playing cards by rank and color.">
+  <meta property="og:image" content="https://play.telluride.cards/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Telluride Seasons photo playing cards fanned out on a green card table">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://play.telluride.cards/concentration.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Telluride Cards">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="tables.css">
 </head>
@@ -43,7 +57,10 @@
       <h2>Every pair found</h2>
       <p id="winStats"></p>
       <button id="btnAgain" class="primary">Play again</button>
-      <a class="buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Discover the real deck</a>
+      <div class="win-links">
+        <a class="cta" data-buy data-utm="win-buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Get the real deck</a>
+        <button type="button" id="btnShareWin" data-share>Share</button>
+      </div>
     </div>
   </div>
 
@@ -53,11 +70,17 @@
   <footer class="foot">
     <div id="rulesText" class="rules">Turn over two cards at a time. A pair is the same number and the same color, like 7♥ and 7♦ or K♠ and K♣.</div>
     <div class="rules">Press and hold a matched card to see its photo and story.</div>
-    Photos from the <a href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
+    Photos from the <a data-utm="footer-deck" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
     Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣
-    · <a href="about.html">About</a>
+    <div class="links">
+      <a class="buy-link" data-buy data-utm="footer-buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Get the real deck</a>
+      <button type="button" class="linkish" data-share>Share</button>
+      <button type="button" class="linkish" data-install hidden>Add to home screen</button>
+      <a href="about.html">About</a>
+    </div>
   </footer>
 
   <script type="module" src="js/concentration.js"></script>
+  <script type="module" src="js/site.js"></script>
 </body>
 </html>

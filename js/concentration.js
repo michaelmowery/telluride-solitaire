@@ -2,7 +2,7 @@
 import { MEMORY_SIZES, memoryDeal, memoryFlip, memoryHide } from './casino.js';
 import { cardName } from './deck.js';
 import {
-  $, data, save, statFor, cardEl, applyLook, toggleLook, bindCards, gameMenu, toast, showPeek, hidePeek,
+  $, data, save, statFor, cardEl, applyLook, toggleLook, bindCards, gameMenu, toast, showPeek, hidePeek, pinPeek,
 } from './table.js';
 
 const tableEl = $('table');
@@ -11,7 +11,6 @@ let sizeId = MEMORY_SIZES.some((s) => s.id === data.memorySize) ? data.memorySiz
 let g = null;
 let els = [];
 let hideTimer = null;
-let peekOpen = false;
 
 function fmt(ms) {
   const s = Math.floor(ms / 1000);
@@ -76,10 +75,9 @@ function sync() {
 }
 
 function tap(el) {
-  if (peekOpen) { hidePeek(); peekOpen = false; return; }
   const i = Number(el.dataset.i);
   const c = g.cards[i];
-  if (c.matched) { showPeek(c); peekOpen = true; return; }
+  if (c.matched) { showPeek(c); pinPeek(); return; }
   if (g.open.length === 2) { clearTimeout(hideTimer); els.forEach((e) => e.classList.remove('miss')); }
   const r = memoryFlip(g, i);
   if (!r) return;
@@ -117,6 +115,7 @@ function win() {
   const size = MEMORY_SIZES.find((s) => s.id === sizeId);
   $('winStats').textContent = `${size.name} board: ${g.pairs} pairs in ${g.turns} turns and ${fmt(ms)}. `
     + `Best ${st.bestTurns} turns, ${fmt(st.bestMs)}.`;
+  $('btnShareWin').dataset.share = `I matched all ${g.pairs} pairs in ${g.turns} turns.`;
   setTimeout(() => { $('win').hidden = false; confetti(); }, 700);
 }
 
@@ -157,14 +156,11 @@ function boot() {
   $('btnAgain').onclick = () => newGame();
   $('btnLook').onclick = toggleLook;
   bindCards(grid, { onTap: tap, cardOf: (el) => g.cards[Number(el.dataset.i)] });
-  document.addEventListener('pointerdown', (e) => {
-    if (peekOpen && !e.target.closest('.card')) { hidePeek(); peekOpen = false; }
-  });
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON') return;
     if (e.key === 'n') newGame();
     else if (e.key === 'e') toggleLook();
-    else if (e.key === 'Escape') { hidePeek(); peekOpen = false; }
+    else if (e.key === 'Escape') hidePeek();
   });
   new ResizeObserver(layout).observe(tableEl);
   setInterval(() => g && stats(), 1000);

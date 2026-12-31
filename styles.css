@@ -280,10 +280,22 @@ button.primary:hover { background: #e6c47f; }
 .win-card p { margin: 0 0 18px; color: #555; }
 .win-seasons { display: flex; justify-content: center; gap: 10px; font-size: 1.6rem; }
 .win-seasons span { color: var(--season); }
-.win-card .buy { display: block; margin-top: 14px; color: var(--felt); font-size: .85rem; }
+.win-links { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.win-links .cta {
+  display: inline-block; background: var(--gold); color: #2a2110; font-weight: 600;
+  text-decoration: none; padding: 8px 16px; border-radius: 10px;
+}
+.win-links button { color: var(--felt); background: transparent; border: 1px solid currentColor; }
 
 .foot { text-align: center; font-size: .75rem; color: var(--muted); padding: 8px 16px max(10px, env(safe-area-inset-bottom)); }
 .foot a { color: var(--gold); }
+.foot .links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: .85rem; }
+.foot .buy-link { font-weight: 600; }
+.linkish {
+  background: none; border: 0; padding: 0; min-height: 0;
+  color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer;
+}
+.linkish[hidden], [data-install][hidden] { display: none; }
 
 @media (max-width: 560px) {
   .bar { padding-left: 10px; padding-right: 10px; gap: 8px 10px; }
@@ -331,5 +343,14 @@ button.primary:hover { background: #e6c47f; }
   box-shadow: 0 8px 24px rgba(0,0,0,.35);
 }
 .peek .story[hidden] { display: none; }
+.peek .more, .peek .close-hint { display: none; }
+.peek.pinned { pointer-events: auto; cursor: pointer; background: rgba(3, 20, 12, .82); }
+.peek.pinned .more:not([hidden]) {
+  display: inline-block; pointer-events: auto;
+  background: var(--gold); color: #2a2110; font-weight: 600; text-decoration: none;
+  padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.peek.pinned .close-hint { display: block; color: var(--ink); opacity: .75; font-size: .8rem; }
 @keyframes peek-in { from { opacity: 0; transform: scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .peek { animation: none; } }
+.linkish:hover { background: none; text-decoration: none; }
