@@ -8,8 +8,22 @@
   <title>Telluride Blackjack</title>
   <meta property="og:site_name" content="Telluride Card Games">
   <meta property="og:title" content="Telluride Blackjack">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://play.telluride.cards/blackjack.html">
+  <meta property="og:description" content="Play blackjack against the dealer with the Telluride Seasons photo playing cards. Play chips only.">
+  <meta property="og:image" content="https://play.telluride.cards/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Telluride Seasons photo playing cards fanned out on a green card table">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://play.telluride.cards/blackjack.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Telluride Cards">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="tables.css">
 </head>
@@ -71,11 +85,17 @@
   <footer class="foot">
     <div id="rulesText" class="rules">Get closer to 21 than the dealer without going over. Blackjack pays 3 to 2. Dealer stands on 17. Double on any two cards; split pairs up to four hands.</div>
     <div class="rules">Press and hold any card to see its photo up close. Keys: H hit, S stand, D double, P split, Enter deal.</div>
-    Photos from the <a href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
+    Photos from the <a data-utm="footer-deck" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Telluride Seasons</a> deck.
     Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣
-    · <a href="about.html">About</a>
+    <div class="links">
+      <a class="buy-link" data-buy data-utm="footer-buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Get the real deck</a>
+      <button type="button" class="linkish" data-share>Share</button>
+      <button type="button" class="linkish" data-install hidden>Add to home screen</button>
+      <a href="about.html">About</a>
+    </div>
   </footer>
 
   <script type="module" src="js/blackjack.js"></script>
+  <script type="module" src="js/site.js"></script>
 </body>
 </html>

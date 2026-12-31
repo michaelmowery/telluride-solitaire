@@ -3,6 +3,7 @@
 // the play-chip bank and the game menu.
 import { SUITS, RANK_LABELS, cardCode, cardName, isRed } from './deck.js';
 import { VARIANTS } from './game.js';
+import { showPeek, pinPeek } from './peek.js';
 
 const CARD_DIR = 'assets/cards';
 const STORE_KEY = 'telluride-tables:v1';
@@ -148,24 +149,7 @@ export function toggleLook() {
 
 /* ------------------------------------------------- press-and-hold preview */
 
-let captions = {};
-fetch('assets/captions.json').then((r) => (r.ok ? r.json() : {})).then((c) => { captions = c; }).catch(() => {});
-export const captionFor = (code) => captions[code] || '';
-
-export function showPeek(card) {
-  const code = cardCode(card);
-  const s = SUITS[card.suit];
-  const peek = $('peek');
-  peek.querySelector('img').src = `${CARD_DIR}/${code}.jpg`;
-  peek.querySelector('img').alt = cardName(card);
-  peek.querySelector('.cap').textContent = `${cardName(card)} · ${s.season}`;
-  const story = captionFor(code);
-  peek.querySelector('.story').textContent = story;
-  peek.querySelector('.story').hidden = !story;
-  peek.hidden = false;
-  navigator.vibrate?.(8);
-}
-export const hidePeek = () => { $('peek').hidden = true; };
+export { showPeek, hidePeek, pinPeek, captionFor } from './peek.js';
 
 /**
  * Pointer handling for a container of cards: a tap calls onTap(el), holding a
@@ -193,7 +177,7 @@ export function bindCards(container, { onTap, cardOf }) {
     clearTimeout(press.timer);
     const p = press;
     press = null;
-    if (p.peeking) { hidePeek(); return; }
+    if (p.peeking) { pinPeek(); return; }
     if (!cancel && onTap && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12) onTap(p.el);
   };
   container.addEventListener('pointerup', (e) => end(e, false));

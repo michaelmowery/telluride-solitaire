@@ -50,6 +50,11 @@ Blackjack and video poker use play chips only: 1,000 to start, a free refill whe
 - Numbered deals so a deal can be shared or replayed
 - Saves the game in progress, and win stats per game, in the browser
 - Works on phones (touch) and desktop (mouse; keys: `U` undo, `H` hint, `N` new, `Space` draw or deal)
+- After a press and hold, the enlarged card stays open with a **See this photo** link to that card's page on michaelmowerymedia.com (`assets/card-pages.json`, refreshed with `scripts/fetch-captions.py`)
+- **Get the real deck** on the win screens, footers and About page. Its address is `BUY_URL` in `js/site.js`; point it at the shop's product page once the deck is for sale
+- **Share** button (phone share sheet, or copies the link); share preview image `assets/og-image.jpg`
+- Every link to michaelmowerymedia.com and mountm.tech gets `utm_source=play.telluride.cards&utm_medium=card-games&utm_campaign=play-site&utm_content=<where>` added, so Shopify analytics shows visits from the games and which link they used (`win-buy`, `footer-buy`, `peek-AS`, ...)
+- Installable: `manifest.webmanifest` + `sw.js` let players add it to their home screen (full screen, card-back icon) and play offline. Bump `VERSION` in `sw.js` when the list of files changes
 
 ## Layout
 
@@ -58,6 +63,9 @@ index.html, styles.css
 js/deck.js   suits, seasons, card names and image codes
 js/game.js   rules for every game (pure functions, tested in tests/)
 js/ui.js     rendering, drag and drop, timer, win screen
+js/peek.js   the enlarged card and its link
+js/site.js   tagged links, share, install button, offline (loaded on every page)
+sw.js        offline cache
 ```
 
 ## Deploy

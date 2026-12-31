@@ -1,0 +1,24 @@
+{
+  "name": "Telluride Card Games",
+  "short_name": "Telluride Cards",
+  "description": "Solitaire, blackjack, video poker and Concentration with the Telluride Seasons photo playing cards.",
+  "id": "/",
+  "start_url": "/?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b5d3b",
+  "theme_color": "#0b5d3b",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Solitaire", "url": "/" },
+    { "name": "Blackjack", "url": "/blackjack.html" },
+    { "name": "Video poker", "url": "/poker.html" },
+    { "name": "Concentration", "url": "/concentration.html" }
+  ]
+}

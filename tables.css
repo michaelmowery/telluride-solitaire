@@ -120,5 +120,11 @@ button.big { font-size: 1.15rem; min-height: 52px; border-radius: 12px; font-wei
   display: inline-block; background: var(--gold); color: #2a2110; font-weight: 600;
   text-decoration: none; padding: 8px 16px; border-radius: 10px;
 }
+.about button.cta {
+  background: var(--gold); color: #2a2110; font-weight: 600; border: 0;
+  padding: 8px 16px; border-radius: 10px; font-size: 1rem;
+}
+.about button.cta.ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+.about button.cta[hidden] { display: none; }
 .about .games { padding-left: 1.2em; margin: 6px 0; }
 .about .fine { color: var(--muted); font-size: .92rem; }

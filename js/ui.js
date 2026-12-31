@@ -1,5 +1,6 @@
 // Board rendering, drag and drop, and app chrome.
 import { SUITS, RANK_LABELS, cardCode, cardName, isRed } from './deck.js';
+import { showPeek as openPeek, pinPeek, hidePeek as closePeek } from './peek.js';
 import {
   VARIANTS, RULES, variantById, deal, draw, canDeal, move, movableRun, canMove, bestTarget,
   canAutoComplete, autoStep, findHint, elapsedMs, pileAt,
@@ -327,6 +328,7 @@ function newGame(seed = randomSeed(), variant = settings.variant) {
   statFor(settings.variant).played++;
   setHash();
   $('win').hidden = true;
+  closePeek();
   relayout();
   save();
 }
@@ -517,8 +519,6 @@ function nudge(els) {
 /* ------------------------------------------------- press-and-hold preview */
 
 const PEEK_DELAY = 380;
-let captions = {};
-fetch('assets/captions.json').then((r) => (r.ok ? r.json() : {})).then((c) => { captions = c; }).catch(() => {});
 let peekTimer = null;
 let peeking = false;
 
@@ -534,27 +534,17 @@ function disarmPeek() {
 
 function showPeek(id) {
   const card = cardById(id);
-  const code = cardCode(card);
-  const s = SUITS[card.suit];
-  const peek = $('peek');
-  const img = peek.querySelector('img');
-  if (photoCache.get(code) !== true) return; // nothing bigger to show without a photo
-  img.src = `${CARD_DIR}/${code}.jpg`;
-  img.alt = cardName(card);
-  peek.querySelector('.cap').textContent = `${cardName(card)} · ${s.season}`;
-  const story = captions[code] || '';
-  peek.querySelector('.story').textContent = story;
-  peek.querySelector('.story').hidden = !story;
-  peek.hidden = false;
+  if (photoCache.get(cardCode(card)) !== true) return; // nothing bigger to show without a photo
+  openPeek(card);
   peeking = true;
-  navigator.vibrate?.(8);
 }
 
+/** Stop a pending hold; if the card is already showing, keep it open so its link can be tapped. */
 function hidePeek() {
   disarmPeek();
   if (!peeking) return;
   peeking = false;
-  $('peek').hidden = true;
+  pinPeek();
 }
 
 let toastTimer = null;
@@ -597,6 +587,7 @@ function onWin() {
   $('winTitle').textContent = v.rules === 'spider' ? 'Every run cleared' : 'All four seasons complete';
   $('winStats').textContent = `${v.name}${v.detail ? ` (${v.detail})` : ''}: ${state.moves} moves in ${fmt(ms)}. `
     + `${st.won} won of ${st.played} played, best ${fmt(st.bestMs)}.`;
+  $('btnShareWin').dataset.share = `I just won ${v.name} in ${state.moves} moves.`;
   setTimeout(() => { $('win').hidden = false; confetti(); }, 450);
 }
 

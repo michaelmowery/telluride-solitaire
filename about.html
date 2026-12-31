@@ -8,8 +8,22 @@
   <title>About · Telluride Card Games</title>
   <meta property="og:site_name" content="Telluride Card Games">
   <meta property="og:title" content="About · Telluride Card Games">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://play.telluride.cards/about.html">
+  <meta property="og:description" content="About the Telluride Seasons card games, the photo deck from Michael Mowery Media, and Mount M Technologies.">
+  <meta property="og:image" content="https://play.telluride.cards/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Telluride Seasons photo playing cards fanned out on a green card table">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://play.telluride.cards/about.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Telluride Cards">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="tables.css">
 </head>
@@ -32,17 +46,17 @@
       <h2>The deck</h2>
       <p>Every card in these games comes from <b>Telluride Seasons</b>, a deck of real playing cards with a photograph of the Telluride area on each face. Each suit is a season: Spades are Winter, Hearts are Spring, Diamonds are Summer and Clubs are Fall. The deck has 52 photo cards and two beaver jokers.</p>
       <p>Press and hold any card in a game to see its photo up close, with the story behind it.</p>
-      <p><a class="cta" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Discover the deck</a></p>
+      <p><a class="cta" data-buy data-utm="about-buy" href="https://michaelmowerymedia.com/pages/discover-the-deck" target="_blank" rel="noopener">Get the real deck</a></p>
     </section>
     <section>
       <h2>Michael Mowery Media</h2>
       <p>The photographs and the deck are from Michael Mowery Media.</p>
-      <p><a class="cta" href="https://michaelmowerymedia.com" target="_blank" rel="noopener">michaelmowerymedia.com</a></p>
+      <p><a class="cta" data-utm="about-mmm" href="https://michaelmowerymedia.com" target="_blank" rel="noopener">michaelmowerymedia.com</a></p>
     </section>
     <section>
       <h2>Mount M Technologies</h2>
       <p>The games are made by Mount M Technologies, LLC, which designs and builds apps and websites. Based in Telluride, Colorado.</p>
-      <p><a class="cta" href="https://mountm.tech" target="_blank" rel="noopener">mountm.tech</a></p>
+      <p><a class="cta" data-utm="about-mountm" href="https://mountm.tech" target="_blank" rel="noopener">mountm.tech</a></p>
     </section>
     <section>
       <h2>The games</h2>
@@ -52,9 +66,17 @@
         <li><a href="poker.html">Video poker</a>: Jacks or Better</li>
         <li><a href="concentration.html">Concentration</a>: match pairs</li>
       </ul>
-      <p class="fine">Blackjack and video poker use play chips only. There is no real money: nothing to buy and nothing to cash out. Your chips and scores are kept in this browser.</p>
+      <p class="fine">Blackjack and video poker use play chips only. There is no real money in the games: nothing to buy and nothing to cash out. Your chips and scores are kept in this browser.</p>
+    </section>
+    <section>
+      <h2>Keep it on your phone</h2>
+      <p>Add Telluride Card Games to your home screen and it opens full screen like an app, with the card back as its icon. Once you have played a game, it works without an internet connection too.</p>
+      <p>On iPhone or iPad, open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. On Android, open the Chrome menu and tap <b>Add to Home screen</b> or <b>Install app</b>.</p>
+      <p><button type="button" class="cta" data-install hidden>Add to home screen</button> <button type="button" class="cta ghost" data-share>Share with a friend</button></p>
     </section>
   </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
 
   <footer class="foot">Winter ♠ · Spring ♥ · Summer ♦ · Fall ♣</footer>
 
@@ -65,5 +87,6 @@
     sel.insertAdjacentHTML('afterbegin', '<option value="" selected disabled>Play a game…</option>');
     sel.value = '';
   </script>
+  <script type="module" src="js/site.js"></script>
 </body>
 </html>
